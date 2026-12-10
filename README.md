@@ -182,7 +182,7 @@ Os ícones se mexem quando o mouse passa, quando o aluno toca neles ou quando re
 
 ## O que fica guardado no navegador
 
-- **O tema** claro ou escuro, na chave `tema` (a mesma do Fluxo de Caixa e das Escolhas da Vanessa e da Karine: publicados no mesmo endereço, os sistemas lembram do mesmo tema).
+- **O tema** claro ou escuro, na chave `tema` (a mesma do Fluxo de Caixa e das Escolhas da Vanessa e da Karine: publicados no mesmo endereço, os sistemas lembram do mesmo tema). Quem nunca trocou o tema vê o claro, mesmo com o celular ou o computador no escuro.
 - **A folha** do Meu plano, na chave `meu-planejamento:` + o id da conta: as metas de cada caixa. A folha do aluno fica só no navegador: ela não vai pro banco.
 - **O jogo** Qual é a caixa?, na chave `qual-e-a-caixa:` + o id da conta: a resposta e o tempo de cada rodada, quando a rodada em andamento abriu e o apelido. (O resultado de cada jogo terminado também vai pro Supabase, pro ranking.)
 - **A sessão do login**, guardada pelo próprio Supabase.
