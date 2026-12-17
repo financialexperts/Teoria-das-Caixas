@@ -10,7 +10,8 @@
   // range: o prazo, do jeito da folha. max: o último mês que ainda é desta
   //   caixa (12 meses ainda é curto prazo; 60 meses, 5 anos, ainda é médio).
   //   A última caixa não tem fim (Infinity).
-  // examples: metas que costumam ir nela (vão nas dicas).
+  // examples: metas que costumam ir nela, separadas por ", " (cada uma é a
+  // dica do campo de uma meta: a 1ª na meta 1, a 2ª na meta 2...).
   var LIST = [
     {
       key: "curto",
