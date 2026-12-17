@@ -7,12 +7,24 @@
 <meta name="description" content="Em 10 rodadas com tempo, diga em qual caixa vai cada meta e quanto guardar por mês. Quem acerta mais rápido faz mais pontos e sobe no ranking da turma.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F7FA" id="meta-theme-color">
+<!-- a prévia do link no WhatsApp e nas redes -->
+<meta property="og:title" content="Qual é a caixa? - Teoria das caixas">
+<meta property="og:description" content="Em 10 rodadas com tempo, diga em qual caixa vai cada meta e quanto guardar por mês. Quem acerta mais rápido faz mais pontos e sobe no ranking da turma.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Financial Experts">
+<meta property="og:url" content="https://financialexperts.github.io/Teoria-das-Caixas/qual-e-a-caixa.html">
+<meta property="og:image" content="https://financialexperts.github.io/Teoria-das-Caixas/frontend/img/link-caixa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="frontend/img/favicon.png">
+<link rel="apple-touch-icon" href="frontend/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="frontend/css/styles.css">
 <link rel="stylesheet" href="frontend/css/game.css">
+<link rel="stylesheet" href="frontend/css/login.css">
 </head>
 <body>
 
@@ -54,7 +66,9 @@
     <p>Carregando…</p>
   </section>
   <section id="view-setup" class="panel" hidden></section>
-  <section id="view-auth" class="panel auth" hidden></section>
+  <section id="view-auth" class="panel auth" hidden data-capa="caixa"
+    data-tag="Qual é a caixa?" data-title="Dez rodadas contra o relógio."
+    data-text="Diga em qual caixa vai cada meta. Quem acerta mais rápido sobe no ranking da turma."></section>
 
   <div id="view-app" hidden>
 

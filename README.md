@@ -93,6 +93,10 @@ As duas páginas abrem numa tela de **Entrar / Criar conta**, a mesma do Fluxo d
 - **Esqueceu a senha?** manda um link pro e-mail, que volta pra página em que o aluno estava.
 - **Sair** volta pra tela de entrar.
 
+A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">` de cada página, e as imagens, em `frontend/img/login/`: `plano-…` (Meu plano) e `caixa-…` (Qual é a caixa?) (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
+
+A folha do **Meu plano** fica na tabela **`worksheets`**, a mesma do Milionário em 3 passos (já criada: **não precisa criar nada no Supabase**), com `sheet` igual a `meu-planejamento` e as metas em `data`. Ela também fica no navegador: abre na hora, sem esperar o banco, e vale a mais nova das duas. Uma folha feita antes disso, que só existia no navegador, vai pra conta na primeira vez que o aluno abrir a página naquele aparelho. Sem internet, o aviso no alto da folha diz **Salvo só neste navegador**, e ela vai pro banco depois.
+
 O ranking do Qual é a caixa? usa a **mesma tabela `game_scores`** do jogo Seu dinheiro no tempo: uma linha por aluno e por jogo, separadas pela coluna `game` (aqui, `qual-e-a-caixa`; lá, `dinheiro-no-tempo`). Cada linha tem o apelido (`nickname`), o nome do login (`player_name`), o placar (`scores`: `{ pontos, acertos, sequencia }`) e a resposta de cada rodada (`picks`). Como a tabela já existe no banco, **não precisa criar nada novo no Supabase**: o ranking já funciona. Quem está logado lê todas as linhas, mas só grava e muda as próprias. Sem a tabela, o jogo funciona igual e, no lugar do ranking, aparece o aviso de que falta criá-la.
 
 Pra os links do e-mail (trocar a senha, confirmar a conta) voltarem pra este sistema, o endereço dele tem que estar em **Authentication → URL Configuration → Redirect URLs**, no painel do Supabase (no GitHub Pages, algo como `https://financialexperts.github.io/Teoria-das-caixas/**`). Um link que cai no endereço da pasta (o `index.html`) segue pro Meu plano com o acesso junto.
@@ -113,6 +117,9 @@ frontend/
                                 as cores e os desenhos das caixas, as abas e o login
   css/plano.css                 o visual que é só do Meu plano, e a folha impressa
   css/game.css                  o visual que é só do jogo Qual é a caixa?
+  css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  img/login/                    as imagens da capa da tela de entrar
+  img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   img/                          logos e favicon
   js/config.js                  o projeto Supabase do login (o mesmo do Fluxo de Caixa e
                                 das Escolhas da Vanessa e da Karine)
@@ -134,7 +141,9 @@ frontend/
   js/planner.js                 o estado da folha do aluno, as contas e os avisos
   js/planner-view.js            as caixas, as metas, o resumo, os medidores e a folha
                                 impressa
-  js/planner-app.js             a abertura, imprimir e apagar, liga tudo
+  js/sync.js                    o guardar no banco (tabela worksheets)
+  js/planner-app.js             a abertura, imprimir, apagar e o aviso de onde a folha está
+                                guardada, liga tudo
 
   (Qual é a caixa?)
   js/game.js                    o estado do jogo, o tempo, os pontos e as regras
@@ -174,17 +183,18 @@ Os ícones se mexem quando o mouse passa, quando o aluno toca neles ou quando re
 | O que o placar mostra | `insightHTML()` e `LICAO`, no `frontend/js/score.js` (a dica de cada rodada é o `tip` dela) |
 | Quantos aparecem no ranking e de quanto em quanto tempo ele se atualiza | `TOP` e `POLL`, no `frontend/js/ranking.js` |
 | **Login:** o projeto Supabase | `frontend/js/config.js` |
-| Os textos da tela de entrar e as mensagens de erro | `markup()` e `friendlyError()`, no `frontend/js/auth.js` |
+| Os textos da capa da tela de entrar | `data-tag`, `data-title` e `data-text`, no `<section id="view-auth">` de cada página |
+| Os campos e as mensagens de erro da tela de entrar | `markup()` e `friendlyError()`, no `frontend/js/auth.js` (cópia idêntica em 6 sistemas) |
 | As abas do topo (uma por atividade) | o `<nav class="tabs">` no alto das duas páginas (a mesma lista nas duas) |
 | Os textos fixos (títulos, legendas, rodapé) | o `.html` de cada atividade |
 
 ---
 
-## O que fica guardado no navegador
+## O que fica guardado
 
 - **O tema** claro ou escuro, na chave `tema` (a mesma do Fluxo de Caixa e das Escolhas da Vanessa e da Karine: publicados no mesmo endereço, os sistemas lembram do mesmo tema). Quem nunca trocou o tema vê o claro, mesmo com o celular ou o computador no escuro.
-- **A folha** do Meu plano, na chave `meu-planejamento:` + o id da conta: as metas de cada caixa. A folha do aluno fica só no navegador: ela não vai pro banco.
+- **A folha** do Meu plano, no banco (tabela `worksheets`) e no navegador, na chave `meu-planejamento:` + o id da conta: as metas de cada caixa.
 - **O jogo** Qual é a caixa?, na chave `qual-e-a-caixa:` + o id da conta: a resposta e o tempo de cada rodada, quando a rodada em andamento abriu e o apelido. (O resultado de cada jogo terminado também vai pro Supabase, pro ranking.)
 - **A sessão do login**, guardada pelo próprio Supabase.
 
-O que o aluno faz fica guardado só naquele navegador, mas separado por conta: num computador compartilhado, cada aluno vê só o que ele fez. Numa janela anônima (ou com o armazenamento bloqueado), tudo funciona igual, só não lembra depois de recarregar. Se os dados mudarem (`rounds.js`), uma resposta guardada que não bate mais é esquecida.
+Tudo fica separado por conta: num computador compartilhado, cada aluno vê só o que ele fez. O andamento do jogo fica só naquele navegador; a folha do Meu plano acompanha a conta em qualquer aparelho. Numa janela anônima (ou com o armazenamento bloqueado), tudo funciona igual, só o jogo não lembra depois de recarregar. Se os dados mudarem (`rounds.js`), uma resposta guardada que não bate mais é esquecida.
