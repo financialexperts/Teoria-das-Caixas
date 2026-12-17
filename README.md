@@ -95,6 +95,8 @@ As duas páginas abrem numa tela de **Entrar / Criar conta**, a mesma do Fluxo d
 
 A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">` de cada página, e as imagens, em `frontend/img/login/`: `plano-…` (Meu plano) e `caixa-…` (Qual é a caixa?) (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
 
+No topo da página fica o botão **Acessar outros sistemas**, que leva para a página com todos os sistemas da Financial Experts (https://financialexperts.github.io/). Na tela estreita ele encurta para "Outros sistemas" e, depois de entrar, fica só o ícone. O visual dele é o `frontend/css/outros-sistemas.css`, também uma cópia idêntica em todos.
+
 A folha do **Meu plano** fica na tabela **`worksheets`**, a mesma do Milionário em 3 passos (já criada: **não precisa criar nada no Supabase**), com `sheet` igual a `meu-planejamento` e as metas em `data`. Ela também fica no navegador: abre na hora, sem esperar o banco, e vale a mais nova das duas. Uma folha feita antes disso, que só existia no navegador, vai pra conta na primeira vez que o aluno abrir a página naquele aparelho. Sem internet, o aviso no alto da folha diz **Salvo só neste navegador**, e ela vai pro banco depois.
 
 O ranking do Qual é a caixa? usa a **mesma tabela `game_scores`** do jogo Seu dinheiro no tempo: uma linha por aluno e por jogo, separadas pela coluna `game` (aqui, `qual-e-a-caixa`; lá, `dinheiro-no-tempo`). Cada linha tem o apelido (`nickname`), o nome do login (`player_name`), o placar (`scores`: `{ pontos, acertos, sequencia }`) e a resposta de cada rodada (`picks`). Como a tabela já existe no banco, **não precisa criar nada novo no Supabase**: o ranking já funciona. Quem está logado lê todas as linhas, mas só grava e muda as próprias. Sem a tabela, o jogo funciona igual e, no lugar do ranking, aparece o aviso de que falta criá-la.
@@ -118,6 +120,7 @@ frontend/
   css/plano.css                 o visual que é só do Meu plano, e a folha impressa
   css/game.css                  o visual que é só do jogo Qual é a caixa?
   css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  css/outros-sistemas.css       o botão Acessar outros sistemas (o mesmo em todos)
   img/login/                    as imagens da capa da tela de entrar
   img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   img/                          logos e favicon
