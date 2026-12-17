@@ -20,9 +20,16 @@
   var metas = {};
 
   // Tudo fica guardado no navegador, separado por conta ("meu-planejamento:"
-  // e o id de quem entrou). O open() escolhe a conta.
+  // e o id de quem entrou), e também na conta do aluno (sync.js). O open()
+  // escolhe a conta.
+  //
+  // savedAt: quando a folha mudou pela última vez (ISO), pra saber qual é a
+  // mais nova, a daqui ou a do banco.
   var BASE = "meu-planejamento";
   var KEY = BASE;
+  var savedAt = null;
+  var touched = false;   // o aluno já mexeu na folha desde que ela abriu
+  var listeners = [];
 
   var seq = 0;
   function newId() { seq++; return "m" + Date.now().toString(36) + seq; }
@@ -105,7 +112,7 @@
     if (field === "desc") f.meta.desc = String(value).slice(0, 60);
     else if (field === "total") f.meta.total = String(value).slice(0, 40);
     else if (field === "m" || field === "y") f.meta[field] = parseInt(value, 10) || 0;
-    save();
+    changed();
   }
 
   // Uma meta a mais na caixa. Devolve o id dela, ou a frase de por que não.
@@ -113,7 +120,7 @@
     if (metas[key].length >= MAX) return { error: "Cada caixa tem até " + MAX + " metas." };
     var m = blank();
     metas[key].push(m);
-    save();
+    changed();
     return { id: m.id };
   }
 
@@ -123,7 +130,7 @@
     if (!f) return;
     if (metas[f.key].length > 1) metas[f.key].splice(f.index, 1);
     else metas[f.key][0] = blank();
-    save();
+    changed();
   }
 
   // Leva uma meta pra outra caixa (a do prazo dela). Se a caixa de destino
@@ -140,7 +147,7 @@
     if (!metas[f.key].length) metas[f.key].push(blank());
     if (vazia) dest[0] = f.meta;
     else dest.push(f.meta);
-    save();
+    changed();
     return "";
   }
 
@@ -153,6 +160,22 @@
 
   function reset() {
     metas = empty();
+    changed();
+  }
+
+  // toda mudança do aluno passa por aqui: guarda e avisa quem ouve (sync.js)
+  function changed() {
+    touched = true;
+    savedAt = new Date().toISOString();
+    save();
+    listeners.forEach(function (fn) { fn(); });
+  }
+
+  // troca a folha inteira pela do banco, que era mais nova
+  function replace(src, when) {
+    metas = empty();
+    fill(src);
+    savedAt = when || null;
     save();
   }
 
@@ -161,7 +184,7 @@
   // folha funciona igual, só não lembra depois de recarregar.
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ metas: metas }));
+      localStorage.setItem(KEY, JSON.stringify({ metas: metas, savedAt: savedAt }));
     } catch (err) {}
   }
 
@@ -175,20 +198,30 @@
     };
   }
 
-  function load() {
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (err) { saved = null; }
-    if (!saved || typeof saved !== "object") return;
-    var s = saved.metas || {};
+  // as metas de uma folha guardada (no navegador ou no banco), conferidas
+  function fill(saved) {
+    var s = saved && typeof saved === "object" && saved.metas || {};
     Caixas.list.forEach(function (c) {
       var list = Array.isArray(s[c.key]) ? s[c.key].slice(0, MAX).map(clean) : [];
       metas[c.key] = list.length ? list : [blank()];
     });
   }
 
+  function load() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (err) { saved = null; }
+    if (!saved || typeof saved !== "object") return;
+    fill(saved);
+    // a folha de antes do banco não tem data: ela vai pra conta na primeira
+    // vez que abrir (sync.js)
+    savedAt = typeof saved.savedAt === "string" && !isNaN(Date.parse(saved.savedAt)) ? saved.savedAt : null;
+  }
+
   function open(userId) {
     KEY = BASE + ":" + userId;
     metas = empty();
+    savedAt = null;
+    touched = false;
     load();
   }
 
@@ -208,6 +241,10 @@
     remove: remove,
     move: move,
     started: started,
-    reset: reset
+    reset: reset,
+    replace: replace,
+    onChange: function (fn) { listeners.push(fn); },
+    touched: function () { return touched; },
+    snapshot: function () { return { data: { metas: metas }, savedAt: savedAt }; }
   };
 })(window);

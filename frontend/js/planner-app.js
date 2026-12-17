@@ -1,5 +1,5 @@
 // A folha só abre quando alguém entra (session.js): cada conta tem o seu
-// planejamento guardado no navegador.
+// planejamento, guardado no navegador e no banco (sync.js).
 window.Session.ready(function (user) {
   "use strict";
 
@@ -29,6 +29,27 @@ window.Session.ready(function (user) {
   /* ============ a folha ============ */
   Toast.mount();
   View.mount(el("p-caixas"), window.Session.fullName);
+
+  /* ============ guardado ============ */
+  // O aviso do alto da folha: onde ela está guardada (sync.js). reason (só
+  // quando ela está só no navegador) vai no title, pra o professor descobrir
+  // o motivo.
+  var STATUS = {
+    loading: { icon: "relogio", text: "Abrindo a sua folha…" },
+    saving: { icon: "relogio", text: "Salvando…" },
+    cloud: { icon: "conferir", text: "Salvo na sua conta" },
+    local: { icon: "alerta", text: "Salvo só neste navegador" }
+  };
+  function setStatus(state, reason) {
+    var s = STATUS[state];
+    var box = el("p-save");
+    if (!s || !box) return;
+    box.title = reason || "";
+    if (box.getAttribute("data-state") === state) return;
+    box.setAttribute("data-state", state);
+    box.innerHTML = window.Icons.svg(s.icon) + "<span>" + s.text + "</span>";
+  }
+  window.Sync.start(user.id, window.Session.fullName, View.render, setStatus);
 
   /* ============ medidores grudados no alto ============ */
   // Grudados, os medidores viram uma cápsula de vidro (o mesmo do jogo).

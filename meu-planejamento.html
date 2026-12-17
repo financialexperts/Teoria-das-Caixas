@@ -94,8 +94,10 @@
       <span class="itile itile--green itile--lg" data-icon="calculadora"></span>
       <div>
         <h2 class="invcard__title" id="pf-title">A sua folha</h2>
-        <p class="invcard__sub">Tudo o que você escreve fica guardado neste navegador, na sua conta. Quando terminar, dá para imprimir a folha preenchida.</p>
+        <p class="invcard__sub">Tudo o que você escreve fica guardado na sua conta: dá para continuar em outro aparelho. Quando terminar, dá para imprimir a folha preenchida.</p>
       </div>
+      <!-- onde a folha está guardada: o planner-app.js preenche -->
+      <p class="savestate" id="p-save"></p>
     </div>
 
     <!-- quantas caixas já têm meta e quanto vai para elas por mês -->
@@ -145,7 +147,7 @@
 
 <footer>
   <div class="wrap">
-    <p>O seu planejamento fica guardado só neste navegador.</p>
+    <p>O seu planejamento fica guardado na sua conta.</p>
     <p>Copyright © 2026 Financial Experts.</p>
   </div>
 </footer>
@@ -162,7 +164,7 @@
   </button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="frontend/js/config.js"></script>
 <script src="frontend/js/supabaseClient.js"></script>
 <!-- os dados vêm antes: os módulos do frontend leem deles assim que carregam -->
@@ -178,6 +180,7 @@
 <script src="frontend/js/google-auth.js"></script>
 <script src="frontend/js/ui.js"></script>
 <script src="frontend/js/session.js"></script>
+<script src="frontend/js/sync.js"></script>
 <script src="frontend/js/planner-app.js"></script>
 </body>
 </html>
