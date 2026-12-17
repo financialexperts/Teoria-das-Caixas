@@ -50,7 +50,10 @@
   // Uma meta, com as linhas da folha. Os ids dos campos levam o id da meta.
   function metaHTML(c, m, i, n) {
     var id = m.id;
-    var ex = c.examples ? "Ex.: " + c.examples : "";
+    // um exemplo por meta (o 1º na meta 1, o 2º na meta 2...): os três juntos
+    // não cabiam no campo e apareciam cortados
+    var exs = c.examples ? c.examples.split(", ") : [];
+    var ex = exs.length ? "Ex.: " + exs[i % exs.length] : "";
     return '<div class="pmeta" data-meta="' + id + '">' +
       '<div class="pmeta__head">' +
         '<p class="pmeta__num">Meta ' + (i + 1) + (n > 1 ? " de " + n : "") + "</p>" +
